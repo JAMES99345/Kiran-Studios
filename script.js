@@ -14,6 +14,270 @@ const menuToggle =
 const navLinks =
     document.getElementById("navLinks");
 
+const navbar =
+    document.querySelector(".navbar");
+
+const scrollProgress =
+    document.querySelector(".scroll-progress");
+
+
+/* ==========================================
+   SCROLL EFFECTS
+========================================== */
+
+window.addEventListener("scroll", function () {
+
+    navbar.classList.toggle(
+        "scrolled",
+        window.scrollY > 40
+    );
+
+    const scrollRange =
+        document.documentElement.scrollHeight -
+        window.innerHeight;
+
+    const progress =
+        scrollRange > 0
+            ? window.scrollY / scrollRange
+            : 0;
+
+    scrollProgress.style.transform =
+        `scaleX(${progress})`;
+
+});
+
+
+/* ==========================================
+   HERO IMAGE TILT
+========================================== */
+
+const heroVisual =
+    document.querySelector(".hero-visual");
+
+const heroMainImage =
+    document.querySelector(".hero-image-main");
+
+
+if (
+    heroVisual &&
+    heroMainImage &&
+    window.matchMedia(
+        "(hover: hover) and (pointer: fine)"
+    ).matches
+) {
+
+    heroVisual.addEventListener(
+        "mousemove",
+        function (event) {
+
+            const bounds =
+                heroVisual.getBoundingClientRect();
+
+            const x =
+                (event.clientX - bounds.left) /
+                bounds.width -
+                .5;
+
+            const y =
+                (event.clientY - bounds.top) /
+                bounds.height -
+                .5;
+
+            heroMainImage.style.transform =
+                `rotateY(${x * 5}deg) ` +
+                `rotateX(${y * -5}deg) ` +
+                `translate(${x * 4}px, ${y * 4}px)`;
+
+        }
+    );
+
+
+    heroVisual.addEventListener(
+        "mouseleave",
+        function () {
+
+            heroMainImage.style.transform =
+                "rotateY(0deg) rotateX(0deg)";
+
+        }
+    );
+
+}
+
+
+/* ==========================================
+   SERVICE CARD TILT
+========================================== */
+
+const serviceCards =
+    document.querySelectorAll(".service-card");
+
+
+if (
+    window.matchMedia(
+        "(hover: hover) and (pointer: fine)"
+    ).matches
+) {
+
+    serviceCards.forEach(function (card) {
+
+        card.addEventListener(
+            "mousemove",
+            function (event) {
+
+                const bounds =
+                    card.getBoundingClientRect();
+
+                const x =
+                    (event.clientX - bounds.left) /
+                    bounds.width -
+                    .5;
+
+                const y =
+                    (event.clientY - bounds.top) /
+                    bounds.height -
+                    .5;
+
+                card.style.transform =
+                    `translateY(-8px) ` +
+                    `rotateX(${y * -4}deg) ` +
+                    `rotateY(${x * 4}deg)`;
+
+            }
+        );
+
+
+        card.addEventListener(
+            "mouseleave",
+            function () {
+
+                card.style.transform =
+                    "translateY(0) rotateX(0) rotateY(0)";
+
+            }
+        );
+
+    });
+
+}
+
+
+/* ==========================================
+   SCROLL REVEAL
+========================================== */
+
+const revealElements =
+    document.querySelectorAll(".reveal");
+
+const navMenuLinks =
+    document.querySelectorAll(".nav-links a");
+
+const trackedSections =
+    document.querySelectorAll(
+        "main section[id]"
+    );
+
+
+if (
+    "IntersectionObserver" in window &&
+    !window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches
+) {
+
+    const revealObserver =
+        new IntersectionObserver(
+            function (entries, observer) {
+
+                entries.forEach(function (entry) {
+
+                    if (entry.isIntersecting) {
+
+                        entry.target.classList.add(
+                            "is-visible"
+                        );
+
+                        observer.unobserve(
+                            entry.target
+                        );
+
+                    }
+
+                });
+
+            },
+            {
+                threshold: 0.12
+            }
+        );
+
+
+    revealElements.forEach(function (element) {
+
+        revealObserver.observe(element);
+
+    });
+
+} else {
+
+    revealElements.forEach(function (element) {
+
+        element.classList.add("is-visible");
+
+    });
+
+}
+
+
+/* ==========================================
+   ACTIVE NAVIGATION
+========================================== */
+
+if (
+    "IntersectionObserver" in window &&
+    trackedSections.length
+) {
+
+    const sectionObserver =
+        new IntersectionObserver(
+            function (entries) {
+
+                entries.forEach(function (entry) {
+
+                    if (entry.isIntersecting) {
+
+                        navMenuLinks.forEach(
+                            function (link) {
+
+                                link.classList.toggle(
+                                    "active",
+                                    link.getAttribute("href") ===
+                                        `#${entry.target.id}`
+                                );
+
+                            }
+                        );
+
+                    }
+
+                });
+
+            },
+            {
+                rootMargin: "-35% 0px -55%",
+                threshold: 0
+            }
+        );
+
+
+    trackedSections.forEach(function (section) {
+
+        sectionObserver.observe(section);
+
+    });
+
+}
+
 
 menuToggle.addEventListener("click", function () {
 
@@ -98,6 +362,15 @@ const bookingSuccess =
 
 function openBookingForm() {
 
+    bookingForm.style.display =
+        "";
+
+    bookingSuccess.classList.remove(
+        "active"
+    );
+
+    bookingForm.reset();
+
     bookingModal.classList.add("active");
 
     document.body.style.overflow = "hidden";
@@ -115,6 +388,13 @@ function closeBookingForm() {
     bookingModal.classList.remove("active");
 
     document.body.style.overflow = "";
+
+    bookingForm.style.display =
+        "";
+
+    bookingSuccess.classList.remove(
+        "active"
+    );
 
 }
 
@@ -334,7 +614,7 @@ bookingForm.addEventListener(
 
         const whatsappMessage =
 
-`📸 KIRAN STUDIOS - BOOKING REQUEST
+`🔔 NEW BOOKING REQUEST - KIRAN STUDIOS
 
 ━━━━━━━━━━━━━━━━━━
 
